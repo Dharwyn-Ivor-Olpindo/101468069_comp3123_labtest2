@@ -4,8 +4,6 @@ import WeatherCard from "./components/WeatherCard";
 import { createCitySearchStream, fetchWeather$ } from "./services/weatherObservable";
 import "./App.css";
 
-const API_KEY = process.env.REACT_APP_OPENWEATHER_API_KEY;
-
 function getThemeClass(weatherMain = "") {
   const key = weatherMain.toLowerCase();
   if (key.includes("clear")) return "theme-clear";
@@ -38,15 +36,11 @@ function App() {
 
   useEffect(() => {
     if (!city) return;
-    if (!API_KEY) {
-      setError("Missing REACT_APP_OPENWEATHER_API_KEY in .env");
-      return;
-    }
 
     setLoading(true);
     setError("");
 
-    const requestSub = fetchWeather$(city, units, API_KEY).subscribe({
+    const requestSub = fetchWeather$(city, units).subscribe({
       next: (res) => {
         setWeatherData(res.data);
         setLoading(false);
@@ -56,8 +50,6 @@ function App() {
         setLoading(false);
         if (err.response?.status === 404) {
           setError(`City "${city}" was not found. Please check the spelling.`);
-        } else if (err.response?.status === 401) {
-          setError("Invalid OpenWeatherMap API key. Check your REACT_APP_OPENWEATHER_API_KEY.");
         } else {
           setError("Unable to fetch weather data right now. Please try again.");
         }
@@ -88,7 +80,7 @@ function App() {
         <header className="app-header">
           <h1>Atmospheric Weather Dashboard</h1>
           <p className="app-subtitle">
-            Real-time weather powered by OpenWeatherMap, React &amp; RxJS
+            Real-time weather powered by Open-Meteo, React &amp; RxJS
           </p>
         </header>
 
